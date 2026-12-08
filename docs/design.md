@@ -29,8 +29,7 @@ Not in scope:
 - **A deck on top of forensicgenetics, not part of it.** The core defines the
   generic `FrequencyDb`; a reader per source converts into it. The dependency
   runs one way: forensicgenetics does not import this deck (its docs point
-  here). Until forensicgenetics is in the registry, `deck.toml` resolves it
-  through a `[sources]` git URL.
+  here).
 - **Package name and repository differ.** The package is `@skiffyard/strider`;
   the repository is `deck-strider-frequency-converter`.
 - **Parse once, choose the population afterwards.** One export carries the
@@ -127,8 +126,6 @@ The deck reports no server status or code, so it has no error struct.
 - A locus without `n` has no 5/(2N) floor, which affects pooling in
   forensicgenetics and can overflow `forensics.matchLikelihoodRatio` for tiny
   frequencies (see the limitations page).
-- The `[sources]` entry goes once forensicgenetics is published in the
-  registry.
 
 ## Dependencies on the interpreter
 

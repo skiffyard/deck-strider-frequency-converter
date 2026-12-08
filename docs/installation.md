@@ -5,16 +5,12 @@ Requires Jennifer 0.29.0 or newer and `@deckyard/forensicgenetics`.
 ## With jvc
 
 ```sh
-jvc source @skiffyard/strider https://github.com/skiffyard/deck-strider-frequency-converter.git
-jvc add @skiffyard/strider
+jvc add "@skiffyard/strider" "^0.4.0"
 jvc install
 ```
 
-Neither this deck nor `@deckyard/forensicgenetics` is in the public registry
-yet, so both resolve from their git remotes by tag. The `source` line points jvc
-at this deck; its manifest already has the `[sources]` entry for the
-dependency. Once both are published, `jvc add @skiffyard/strider` and
-`jvc install` are enough.
+jvc resolves both decks from the registry and pulls in
+`@deckyard/forensicgenetics` with this one.
 
 `jvc install` pins what it resolved in `camcorder.lock`, so an install on
 another machine gets the same versions.
@@ -35,9 +31,10 @@ rm -f vendor/*/*/*_test.j
 your-project/
   app.j
   vendor/
-    deckyard/
+    skiffyard/
       strider/
         strider.j
+    deckyard/
       forensicgenetics/
         forensicgenetics.j
         kinship.j
@@ -59,7 +56,7 @@ The vendor root is `--vendor DIR`, else `JENNIFER_VENDOR`, else the nearest
 ## Working in this repository
 
 The checkout has its own git-ignored `vendor/`. `tools/vendor-deps.sh` fills it
-from the manifest: `[decks]` gives the constraint, `[sources]` the git remote,
+from the manifest: `[decks]` gives the constraint, the registry the release,
 and it vendors the highest satisfying release tag. CI runs the same script
 because its interpreter image has no jvc. Then, from the deck root:
 

@@ -16,17 +16,15 @@ Manual: **<https://skiffyard.github.io/deck-strider-frequency-converter/>**
 
 ## Install
 
-Requires Jennifer 0.29.0 or newer. Neither this deck nor its dependency is in
-the public registry yet, so point jvc at this repository; the manifest carries
-the `[sources]` entry for `@deckyard/forensicgenetics`:
+Requires Jennifer 0.29.0 or newer.
 
 ```sh
-jvc source @skiffyard/strider https://github.com/skiffyard/deck-strider-frequency-converter.git
-jvc add @skiffyard/strider
+jvc add "@skiffyard/strider" "^0.4.0"
 jvc install
 ```
 
-This vendors both decks under `vendor/deckyard/`. Without jvc, copy the `src/`
+jvc vendors the deck to `vendor/skiffyard/strider/` and pulls in
+`@deckyard/forensicgenetics` with it. Without jvc, copy the `src/`
 of both (from a checkout or a `skiffyard-strider-<version>.tar.gz` release
 archive):
 
