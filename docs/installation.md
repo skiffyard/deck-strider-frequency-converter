@@ -1,6 +1,6 @@
 # Installing the deck
 
-Requires Jennifer 0.28.0 or newer and `@deckyard/forensicgenetics`.
+Requires Jennifer 0.29.0 or newer and `@deckyard/forensicgenetics`.
 
 ## With jvc
 
