@@ -363,7 +363,7 @@ func sumsFor(p as Population) {
  *   0.28.0); kind "runtime" on a frequency that is not unsigned decimal (or
  *   holds a child element), or an `n` that is not unsigned digits
  */
-export func parse(doc as string) {
+export func parse(doc as string) as Table {
     def root as xml.Value init xml.decode($doc);
     def found as list of Marker init readMarkers($root);
     if (len($found) == 0) {
@@ -409,7 +409,7 @@ export func parse(doc as string) {
  * @param t {Table} parsed export
  * @return {list of string} population labels
  */
-export func populations(t as Table) {
+export func populations(t as Table) as list of string {
     return maps.keys($t.byPopulation);
 }
 
@@ -430,7 +430,7 @@ func find(t as Table, population as string) {
  * @return {list of string} locus names
  * @throws {Error} kind "strider" if the export has no such population
  */
-export func loci(t as Table, population as string) {
+export func loci(t as Table, population as string) as list of string {
     def p as Population init find($t, $population);
     return maps.keys($p.frequencies);
 }
@@ -444,7 +444,7 @@ export func loci(t as Table, population as string) {
  * @return {int} sample size N
  * @throws {Error} kind "strider" if the export has no such population or locus
  */
-export func sampleSize(t as Table, population as string, locus as string) {
+export func sampleSize(t as Table, population as string, locus as string) as int {
     def p as Population init find($t, $population);
     if (not maps.has($p.counts, $locus)) {
         fail("population '" + $population + "' has no locus '" + $locus + "'");
@@ -463,7 +463,7 @@ export func sampleSize(t as Table, population as string, locus as string) {
  * @return {float} sum of the locus's published allele frequencies
  * @throws {Error} kind "strider" if the export has no such population or locus
  */
-export func frequencySum(t as Table, population as string, locus as string) {
+export func frequencySum(t as Table, population as string, locus as string) as float {
     def p as Population init find($t, $population);
     if (not maps.has($p.frequencies, $locus)) {
         fail("population '" + $population + "' has no locus '" + $locus + "'");
@@ -487,7 +487,7 @@ export func frequencySum(t as Table, population as string, locus as string) {
  *   in document order; each should be ~1.0
  * @throws {Error} kind "strider" if the export has no such population
  */
-export func frequencySums(t as Table, population as string) {
+export func frequencySums(t as Table, population as string) as map of string to float {
     def p as Population init find($t, $population);
     return sumsFor($p);
 }
@@ -501,7 +501,7 @@ export func frequencySums(t as Table, population as string) {
  * @return {map of string to map of string to float} population -> locus -> sum
  *   of its published frequencies, both in document order; each should be ~1.0
  */
-export func allFrequencySums(t as Table) {
+export func allFrequencySums(t as Table) as map of string to map of string to float {
     def out as map of string to map of string to float init {};
     for (def population in $t.byPopulation) {
         def p as Population init $t.byPopulation[$population];
@@ -527,7 +527,10 @@ export func allFrequencySums(t as Table) {
  *   "forensicgenetics" if a frequency is outside (0, 1] or a locus sums above
  *   `forensics.MAX_FREQUENCY_SUM` (1.05)
  */
-export func toFrequencyDb(t as Table, population as string, name as string) {
+export func toFrequencyDb(
+    t as Table,
+    population as string,
+    name as string) as forensics.FrequencyDb {
     def p as Population init find($t, $population);
     def label as string init $name;
     if (len($label) == 0) {
@@ -559,6 +562,6 @@ export func toFrequencyDb(t as Table, population as string, name as string) {
  *   "strider" if there is no such population, kind "forensicgenetics" if a
  *   locus fails `FrequencyDb` validation
  */
-export func load(doc as string, population as string, name as string) {
+export func load(doc as string, population as string, name as string) as forensics.FrequencyDb {
     return toFrequencyDb(parse($doc), $population, $name);
 }
