@@ -116,6 +116,19 @@ are one locus, a duplicate) and are kept as written.
 The `<alleles>` list is ignored. A marker with no `<origin>` is a locus typed
 in no population; it contributes nothing. The real export has one.
 
+## Allele names are STRidER's
+
+Labels are matched as text, so a profile has to name its alleles the way the
+export does. STRidER follows its
+[nomenclature guidance](https://strider.online/nomenclature), which can change
+between releases: with release 3 the alleles of **D6S474** follow the
+harmonised nomenclature of Bodner et al. 2024 (Forensic Sci Int Genet 70,
+103012). A D6S474 call made under the older naming either is missing from a
+current export, so `forensics.alleleFrequency` scores it at the 5/(2N) floor
+without a warning, or names a different allele there. Check that the kit's
+D6S474 calls use the same nomenclature as the export before computing with
+that locus.
+
 ## Frequencies are kept as published
 
 No floor and no renormalisation: the `Table` holds the document's numbers, so
