@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-only
 # SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev>
-# pragma-jennifer-version: >=0.29.0
+# pragma-jennifer-version: >=0.31.0
 
 # White-box test overlay for strider.j. Run with `jennifer test strider_test.j`.
 #
@@ -318,9 +318,8 @@ func testMarkerOrderIsDocumentOrderAtAnyDepth() {
 
 func testDeepNestingCostsNoMoreThanFlat() {
     # 990 wrapper levels (xml.decode allows 1000; 64 on jennifer-tiny, so 50
-    # there). The old recursive walk copied every Marker once per enclosing
-    # level: 20 loci took ~25x the flat parse. The iterative walk visits each
-    # element once, so depth adds ~990 handles.
+    # there). The walk is iterative and visits each element once, so depth
+    # adds ~990 handles, not a copy of every Marker per enclosing level.
     def levels as int init 990;
     if (meta.BUILD == "tinygo") {
         $levels = 50;
@@ -400,16 +399,31 @@ func testNonNumericFrequencyIsARuntimeError() {
     ]) {
         testing.assertThrowsArgs("parse", [cell("10", freq("1", $v))], "runtime");
     }
-    # text in a child element was dropped by xml.text: "0.5<b>9</b>" read as 0.5
+    # text in a child element is not dropped: "0.5<b>9</b>" is not 0.5
     testing.assertThrowsArgs("parse", [cell("10", freq("1", "0.5<b>9</b>"))], "runtime");
     # a comment is not content: "5<!--x-->e-1" is the text "5e-1"
     near(parse(cell("10", freq("1", "5<!--x-->e-1"))).byPopulation["P"].frequencies["A"]["1"], 0.5);
 }
 
 func testNonNumericSampleSizeIsARuntimeError() {
-    # "+500" used to read as 500 and "-5" as -5; n is unsigned decimal digits.
+    # "+500" and "-5" are refused too: n is unsigned decimal digits.
     for (def n in ["abc", "+500", "-5", "500.0", "1e3", "0x10", "1_000", "5 0"]) {
         testing.assertThrowsArgs("parse", [cell($n, freq("1", "1.0e0"))], "runtime");
+    }
+}
+
+func testNumbersPastTheirTypesRangeNameTheCell() {
+    for (def doc in [
+        cell("99999999999999999999", freq("1", "1.0e0")),
+        cell("10", freq("1", "1e400"))
+    ]) {
+        try {
+            parse($doc);
+            testing.assertTrue(false);
+        } catch (e) {
+            testing.assertEqual($e.kind, "runtime");
+            testing.assertContains($e.message, "in 'A' / 'P'");
+        }
     }
 }
 
@@ -602,8 +616,7 @@ func testMalformedExportsAreRejected() {
 }
 
 func testMalformedXmlPropagates() {
-    # xml.decode's error is not wrapped: kind "runtime" before 0.28.0, "xml"
-    # from 0.28.0 on; expect "xml" alone once the floor is 0.28.0
+    # xml.decode's error is not wrapped: kind "xml"
     def k as string init "";
     try {
         malformedXml();

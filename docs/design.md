@@ -1,6 +1,3 @@
-<!-- SPDX-License-Identifier: LGPL-3.0-only -->
-<!-- SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev> -->
-
 # Design
 
 ## Scope
@@ -70,9 +67,9 @@ Not in scope:
 - Kind `"strider"` (a plain `Error`) for structural problems: no markers, no
   population data, a missing `<name>`, `name`, `allele` or value, a duplicate
   allele or locus, and an unknown population or locus in an accessor.
-- Kind `"runtime"` for a frequency or `n` that fails the strict spelling, or a
-  frequency element with a child element; this is the kind `convert` throws
-  for unparseable text. Malformed XML from `xml.decode` passes through with its
+- Kind `"runtime"` for a frequency or `n` that fails the strict spelling or
+  is past the range of its type, or a frequency element with a child element.
+  Malformed XML from `xml.decode` passes through with its
   own kind.
 - `toFrequencyDb` and `load` pass on kind `"forensicgenetics"` from
   `forensics.withLocus` (a bad frequency, or a locus summing above
@@ -129,11 +126,10 @@ The deck reports no server status or code, so it has no error struct.
 
 ## Dependencies on the interpreter
 
-- Floor `jennifer >=0.29.0`, also declared for `jennifer-tiny`: the floor
-  of `@deckyard/forensicgenetics` 0.8.0. The tests use `strings.replicate`
+- Floor `jennifer >=0.31.0`, also declared for `jennifer-tiny`:
+  `@deckyard/forensicgenetics` 0.9.0 needs it. The tests use `strings.replicate`
   and `testing.assertThrowsArgs`, new in 0.27.0.
 - Built-in libraries `xml` (decode, depth cap), `regex`, `decimal` (exact
   value comparison of repeat counts), `convert`, `strings`, `maps`, `lists`.
-- `@deckyard/forensicgenetics` `>=0.8.0` (its release on Jennifer
-  0.29.0), vendored from its released tag:
+- `@deckyard/forensicgenetics` `>=0.8.0`, vendored from its released tag:
   `forensics.db`, `forensics.withLocus`, `forensics.FrequencyDb`.

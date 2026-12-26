@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-only
 # SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev>
-# pragma-jennifer-version: >=0.29.0
+# pragma-jennifer-version: >=0.31.0
 
 /**
  * Reader for STRidER autosomal-STR allele-frequency exports in XML.
@@ -115,9 +115,8 @@ func fail(msg as string) {
     throw Error{kind: "strider", message: $msg, file: "", line: 0, col: 0};
 }
 
-# notNumber rejects a frequency or `n` that is not a plain number. It throws kind
-# "runtime", the kind `convert` throws for unparseable text, which is what the
-# public error table has always promised for this case.
+# notNumber rejects a frequency or `n` that is not a plain number, or past the
+# range of its type. It throws kind "runtime", as the public error table states.
 func notNumber(msg as string) {
     throw Error{kind: "runtime", message: $msg, file: "", line: 0, col: 0};
 }
@@ -219,7 +218,11 @@ func readCount(e as xml.Value, where as string) {
     if (not regex.matches(COUNT_PATTERN, $stated)) {
         notNumber("n '" + $stated + "' is not a non-negative integer" + $where);
     }
-    return convert.toInt($stated);
+    try {
+        return convert.toInt($stated);
+    } catch (err) {
+        notNumber("n '" + $stated + "' is too large for an int" + $where);
+    }
 }
 
 # readOrigin turns one `<origin>` into a population's row for this locus.
@@ -261,7 +264,12 @@ func readOrigin(e as xml.Value, marker as string) {
     checkFrequencies($published, $at);
     def freqs as map of string to float init {};
     for (def allele in $published) {
-        $freqs[$allele] = convert.toFloat($published[$allele]);
+        try {
+            $freqs[$allele] = convert.toFloat($published[$allele]);
+        } catch (err) {
+            notNumber("allele '" + $allele + "' frequency '" + $published[$allele] +
+                "' is outside the float range" + $at);
+        }
     }
     return Origin{population: $population, n: $n, freqs: $freqs};
 }
@@ -359,9 +367,9 @@ func sumsFor(p as Population) {
  * @throws {Error} kind "strider" on a document with no markers or no
  *   population data, a marker with no `<name>`, an origin with no `name`, a
  *   frequency with no `allele` or no value, or a duplicated allele or locus;
- *   xml.decode's kind on malformed XML ("xml"; "runtime" before Jennifer
- *   0.28.0); kind "runtime" on a frequency that is not unsigned decimal (or
- *   holds a child element), or an `n` that is not unsigned digits
+ *   xml.decode's kind ("xml") on malformed XML; kind "runtime" on a
+ *   frequency that is not unsigned decimal, is past the float range or holds a
+ *   child element, or an `n` that is not unsigned digits or too large for an int
  */
 export func parse(doc as string) as Table {
     def root as xml.Value init xml.decode($doc);

@@ -16,10 +16,10 @@ Manual: **<https://skiffyard.github.io/deck-strider-frequency-converter/>**
 
 ## Install
 
-Requires Jennifer 0.29.0 or newer.
+Requires Jennifer 0.31.0 or newer.
 
 ```sh
-jvc add "@skiffyard/strider" "^0.4.0"
+jvc add "@skiffyard/strider" "^0.5.0"
 jvc install
 ```
 

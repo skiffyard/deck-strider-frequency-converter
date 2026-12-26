@@ -1,11 +1,11 @@
 # Installing the deck
 
-Requires Jennifer 0.29.0 or newer and `@deckyard/forensicgenetics`.
+Requires Jennifer 0.31.0 or newer and `@deckyard/forensicgenetics`.
 
 ## With jvc
 
 ```sh
-jvc add "@skiffyard/strider" "^0.4.0"
+jvc add "@skiffyard/strider" "^0.5.0"
 jvc install
 ```
 
