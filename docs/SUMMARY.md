@@ -14,6 +14,7 @@
 # API reference
 
 - [Cheatsheet](cheatsheet.md)
+- [Examples](examples.md)
 - [strider](strider.md)
 
 # The project
