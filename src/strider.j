@@ -299,14 +299,15 @@ func readMarker(e as xml.Value) {
 # The walk is iterative, with an explicit stack of handles, and appends each
 # Marker once to one list. A recursive walk that returned a list per element
 # re-copied every Marker below it at each enclosing level: cost proportional to
-# document size times nesting depth.
+# document size times nesting depth. `size` is the live depth: slots above it
+# are reused, never sliced off, which would copy the stack on every pop.
 func readMarkers(e as xml.Value) {
     def out as list of Marker init [];
     def stack as list of xml.Value init [$e];
-    while (len($stack) > 0) {
-        def top as int init len($stack) - 1;
-        def node as xml.Value init $stack[$top];
-        $stack = $stack[..len($stack) - 1];
+    def size as int init 1;
+    while ($size > 0) {
+        $size = $size - 1;
+        def node as xml.Value init $stack[$size];
         if (isTag($node, "marker")) {
             $out[] = readMarker($node);
         } else {
@@ -314,7 +315,12 @@ func readMarkers(e as xml.Value) {
             def kids as list of xml.Value init xml.children($node);
             def i as int init len($kids) - 1;
             while ($i >= 0) {
-                $stack[] = $kids[$i];
+                if ($size < len($stack)) {
+                    $stack[$size] = $kids[$i];
+                } else {
+                    $stack[] = $kids[$i];
+                }
+                $size = $size + 1;
                 $i = $i - 1;
             }
         }

@@ -83,8 +83,8 @@ The deck reports no server status or code, so it has no error struct.
 - No I/O and no capabilities: the input is a string the caller supplies.
 - Hostile or malformed input fails rather than yielding a partial table.
   Nesting depth is bounded by `xml.decode`'s own cap (1000 levels).
-- The cost of a parse is linear in the input, including deeply nested
-  documents: markers are found by an iterative walk with an explicit stack,
+- The cost of a parse is linear in the input, including deeply nested and
+  very wide documents: markers are found by an iterative walk with an explicit stack,
   and results are written in place, not copied up through each level.
 - `toFrequencyDb` is linear in the number of loci: it validates each locus
   through `forensics.withLocus` on an empty database and moves the entry into
@@ -92,16 +92,16 @@ The deck reports no server status or code, so it has no error struct.
 
 ## Testing and validation
 
-- One overlay, `src/strider_test.j` (31 tests). Malformed inputs are built
+- One overlay, `src/strider_test.j` (33 tests). Malformed inputs are built
   inline. The sample export is inlined in the overlay as a constant so the
   tests pass from an installed copy of `src/`; a test keeps it byte-equal to
   `testdata/frequencies.xml` when run from the deck root.
 - `testdata/frequencies.xml` is synthetic (4 loci, 3 populations, Europe
   deliberately lacks TH01). No real STRidER table is bundled, because
   STRidER's terms reserve redistribution.
-- Two overlay tests guard the linear cost (deep nesting against a flat
-  document, `toFrequencyDb` against a smaller table) by ratio, not absolute
-  time.
+- Three overlay tests guard the linear cost (deep nesting against a flat
+  document, many siblings against small groups, `toFrequencyDb` against a
+  smaller table) by ratio, not absolute time.
 - The overlay also runs on `jennifer-tiny-dev`, whose `xml.decode` stops at
   64 levels: the deep-nesting test wraps 50 levels there instead of 990.
 - A conversion mismatch with forensicgenetics' validation is covered by a test

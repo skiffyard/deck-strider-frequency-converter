@@ -335,6 +335,27 @@ func testDeepNestingCostsNoMoreThanFlat() {
     testing.assertTrue(elapsedMs($t1, $t2) < 4.0 * elapsedMs($t0, $t1) + 30.0);
 }
 
+func testWideDocumentsCostNoMoreThanGrouped() {
+    # the same elements side by side and in groups of 100: how many siblings
+    # wait on the walk's stack adds nothing per element
+    def groups as int init 200;
+    if (meta.BUILD == "tinygo") {
+        $groups = 20;
+    }
+    def hundred as string init strings.replicate("<x/>", 100);
+    def marker as string init '<marker><name>A</name>' +
+        '<origin name="P" n="1"><frequency allele="1">1.0e0</frequency></origin></marker>';
+    def grouped as string init doc(strings.replicate("<g>" + $hundred + "</g>", $groups) + $marker);
+    def wide as string init doc(strings.replicate("<g/>" + $hundred, $groups) + $marker);
+    def t0 as time.Time init time.now();
+    def a as Table init parse($grouped);
+    def t1 as time.Time init time.now();
+    def b as Table init parse($wide);
+    def t2 as time.Time init time.now();
+    testing.assertEqual($b.byPopulation, $a.byPopulation);
+    testing.assertTrue(elapsedMs($t1, $t2) < 4.0 * elapsedMs($t0, $t1) + 500.0);
+}
+
 func testScientificNotationIsRead() {
     # Every frequency in the real export is written this way.
     def t as Table init parse(doc('<marker><name>A</name>' +
